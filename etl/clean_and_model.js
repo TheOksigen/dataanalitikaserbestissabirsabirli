@@ -675,6 +675,51 @@ function runEtl() {
   const campAgg = new Map();
   const campBreakAgg = new Map();
 
+  // Pattern & Timeline cubes
+  const tarixInfoMap = new Map(dimTarix.map((t) => [t.tarix, t]));
+  const dailyMap = new Map(
+    dimTarix.map((t) => [
+      t.tarix,
+      {
+        tarix: t.tarix,
+        il: t.il,
+        ay_no: t.ay_no,
+        hefte_gunu: t.hefte_gunu,
+        hefte_sonu: t.hefte_sonu,
+        kampaniya_id: null,
+        kampaniya_adi: null,
+        xalis_satis: 0,
+        menfeet: 0,
+        el_xalis_satis: 0,
+        el_menfeet: 0,
+        usaq_geyim_satis: 0,
+        orders: new Set(),
+        qaytarma_sayi: 0,
+        qaytarma_meblegi: 0,
+      },
+    ])
+  );
+  // Mark active campaign per date if any (matching all or primary campaign)
+  for (const k of dimKampaniya) {
+    let tMs = new Date(k.baslama + "T00:00:00Z").getTime();
+    const endTMs = new Date(k.bitme + "T00:00:00Z").getTime();
+    while (tMs <= endTMs) {
+      const dsKey = new Date(tMs).toISOString().slice(0, 10);
+      const row = dailyMap.get(dsKey);
+      if (row) {
+        row.kampaniya_id = k.kampaniya_id;
+        row.kampaniya_adi = k.kampaniya_adi;
+      }
+      tMs += 86400000;
+    }
+  }
+  const weekdayDayCounts = { 2024: {}, 2025: {} };
+  for (const t of dimTarix) {
+    weekdayDayCounts[t.il][t.hefte_gunu] = (weekdayDayCounts[t.il][t.hefte_gunu] || 0) + 1;
+  }
+  const weekdayAgg = new Map();
+  const returnLagAgg = new Map();
+
   for (const s of factSatis) {
     const prod = mehsulMap.get(s.mehsul_kodu);
     const kat = prod.kateqoriya;
@@ -801,6 +846,41 @@ function runEtl() {
     ds.xalis_satis += s.xalis_satis;
     ds.menfeet += s.menfeet;
 
+    const dm = dailyMap.get(s.tarix);
+    if (dm) {
+      dm.xalis_satis += s.xalis_satis;
+      dm.menfeet += s.menfeet;
+      dm.orders.add(s.sifaris_no);
+      if (kat === "Elektronika") {
+        dm.el_xalis_satis += s.xalis_satis;
+        dm.el_menfeet += s.menfeet;
+      }
+      if (kat === "Geyim" && prod.alt_kateqoriya === "Uşaq") {
+        dm.usaq_geyim_satis += s.xalis_satis;
+      }
+    }
+
+    const tInfo = tarixInfoMap.get(s.tarix);
+    if (tInfo) {
+      const wkKey = `${s.il}|${tInfo.hefte_gunu}|${s.filial_kodu}|${s.kanal}|${kat}`;
+      if (!weekdayAgg.has(wkKey)) {
+        weekdayAgg.set(wkKey, {
+          il: s.il,
+          hefte_gunu: tInfo.hefte_gunu,
+          hefte_sonu: tInfo.hefte_sonu,
+          filial_kodu: s.filial_kodu,
+          kanal: s.kanal,
+          kateqoriya: kat,
+          gun_sayi: weekdayDayCounts[s.il][tInfo.hefte_gunu] || 52,
+          xalis_satis: 0,
+          menfeet: 0,
+        });
+      }
+      const wRow = weekdayAgg.get(wkKey);
+      wRow.xalis_satis += s.xalis_satis;
+      wRow.menfeet += s.menfeet;
+    }
+
     if (s.kampaniya_id) {
       if (!campAgg.has(s.kampaniya_id)) {
         campAgg.set(s.kampaniya_id, {
@@ -877,6 +957,30 @@ function runEtl() {
     }
     const pr = prodReturnReasons.get(q.mehsul_kodu);
     pr.set(q.sebeb, (pr.get(q.sebeb) || 0) + q.say);
+
+    const dmRet = dailyMap.get(q.qaytarma_tarixi);
+    if (dmRet) {
+      dmRet.qaytarma_sayi += q.say;
+      dmRet.qaytarma_meblegi += q.geri_odenis_azn;
+    }
+
+    const rYear = Number(q.qaytarma_tarixi.slice(0, 4));
+    const rMonth = Number(q.qaytarma_tarixi.slice(5, 7));
+    const rlKey = `${rYear}|${rMonth}|${q.filial_kodu}|${q.kanal}|${q.kateqoriya}`;
+    if (!returnLagAgg.has(rlKey)) {
+      returnLagAgg.set(rlKey, {
+        il: rYear,
+        ay_no: rMonth,
+        filial_kodu: q.filial_kodu,
+        kanal: q.kanal,
+        kateqoriya: q.kateqoriya,
+        qaytarma_sayi: 0,
+        qaytarma_meblegi: 0,
+      });
+    }
+    const rlRow = returnLagAgg.get(rlKey);
+    rlRow.qaytarma_sayi += q.say;
+    rlRow.qaytarma_meblegi += q.geri_odenis_azn;
   }
 
   // Campaign lift baseline
@@ -1070,6 +1174,39 @@ function runEtl() {
     }
   }
 
+  const dailySeries = Array.from(dailyMap.values())
+    .sort((a, b) => a.tarix.localeCompare(b.tarix))
+    .map((v) => ({
+      tarix: v.tarix,
+      il: v.il,
+      ay_no: v.ay_no,
+      hefte_gunu: v.hefte_gunu,
+      hefte_sonu: v.hefte_sonu,
+      kampaniya_id: v.kampaniya_id,
+      kampaniya_adi: v.kampaniya_adi,
+      xalis_satis: round2(v.xalis_satis),
+      menfeet: round2(v.menfeet),
+      el_xalis_satis: round2(v.el_xalis_satis),
+      el_menfeet: round2(v.el_menfeet),
+      usaq_geyim_satis: round2(v.usaq_geyim_satis),
+      sifaris_sayi: v.orders.size,
+      qaytarma_sayi: v.qaytarma_sayi,
+      qaytarma_meblegi: round2(v.qaytarma_meblegi),
+    }));
+
+  const weekdayCube = Array.from(weekdayAgg.values()).map((v) => ({
+    ...v,
+    xalis_satis: round2(v.xalis_satis),
+    menfeet: round2(v.menfeet),
+  }));
+
+  const returnLagCube = Array.from(returnLagAgg.values())
+    .sort((a, b) => a.il - b.il || a.ay_no - b.ay_no)
+    .map((v) => ({
+      ...v,
+      qaytarma_meblegi: round2(v.qaytarma_meblegi),
+    }));
+
   const dashboardData = {
     meta: {
       company: "TexnoModa",
@@ -1089,6 +1226,9 @@ function runEtl() {
     payments: paymentOut,
     deliveries: deliveryOut,
     return_reasons: returnReasonsOut,
+    daily_series: dailySeries,
+    weekday_cube: weekdayCube,
+    return_lag_cube: returnLagCube,
   };
 
   const outJsonPath = path.join(DATA_DIR, "dashboard-data.json");

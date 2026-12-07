@@ -157,6 +157,46 @@ export interface ReturnReasonRow {
   mebleg: number;
 }
 
+export interface DailySeriesRow {
+  tarix: string;
+  il: number;
+  ay_no: number;
+  hefte_gunu: number;
+  hefte_sonu: number;
+  kampaniya_id: string | null;
+  kampaniya_adi: string | null;
+  xalis_satis: number;
+  menfeet: number;
+  el_xalis_satis: number;
+  el_menfeet: number;
+  usaq_geyim_satis: number;
+  sifaris_sayi: number;
+  qaytarma_sayi: number;
+  qaytarma_meblegi: number;
+}
+
+export interface WeekdayCubeRow {
+  il: number;
+  hefte_gunu: number;
+  hefte_sonu: number;
+  filial_kodu: string;
+  kanal: string;
+  kateqoriya: string;
+  gun_sayi: number;
+  xalis_satis: number;
+  menfeet: number;
+}
+
+export interface ReturnLagCubeRow {
+  il: number;
+  ay_no: number;
+  filial_kodu: string;
+  kanal: string;
+  kateqoriya: string;
+  qaytarma_sayi: number;
+  qaytarma_meblegi: number;
+}
+
 export interface DashboardData {
   meta: {
     company: string;
@@ -179,6 +219,9 @@ export interface DashboardData {
   payments: PaymentRow[];
   deliveries: DeliveryRow[];
   return_reasons: ReturnReasonRow[];
+  daily_series: DailySeriesRow[];
+  weekday_cube: WeekdayCubeRow[];
+  return_lag_cube: ReturnLagCubeRow[];
 }
 
 export interface GlobalFilters {

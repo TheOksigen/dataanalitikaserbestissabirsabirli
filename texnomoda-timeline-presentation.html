@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TexnoModa (2024–2025) · Bayram və Tətil Anomaliyaları Zaman Xətti</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #131822;
+    --secondary: #1a2130;
+    --border: #273145;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-fg: #ffffff;
+    --success: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --info: #38bdf8;
+    --accent-surf: rgba(59, 130, 246, 0.12);
+    --danger-surf: rgba(239, 68, 68, 0.14);
+    --warn-surf: rgba(245, 158, 11, 0.14);
+    --chart-1: #3b82f6;
+    --chart-2: #14b8a6;
+    --chart-3: #a855f7;
+    --chart-5: #f43f5e;
+    --radius: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --secondary: #f1f5f9;
+    --border: #dbe3ee;
+    --fg: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-fg: #ffffff;
+    --success: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --info: #0284c7;
+    --accent-surf: rgba(37, 99, 235, 0.08);
+    --danger-surf: rgba(220, 38, 38, 0.08);
+    --warn-surf: rgba(217, 119, 6, 0.09);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .rail-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+
+  .rail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+
+  .deck-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover:not(:disabled) { border-color: var(--primary); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn-active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+  .slide-counter {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    padding: 0 6px;
+  }
+
+  .timeline-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    top: 17px;
+    left: 5%;
+    right: 5%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .timeline-progress {
+    position: absolute;
+    top: 17px;
+    left: 5%;
+    height: 2px;
+    background: var(--primary);
+    z-index: 1;
+    transition: width 0.25s ease;
+  }
+
+  .t-node {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px 2px 0;
+    color: var(--muted);
+    font-family: var(--font-sans);
+  }
+
+  .t-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--secondary);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+
+  .t-node.is-past .t-dot { border-color: var(--primary); color: var(--fg); }
+  .t-node.is-active .t-dot {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-fg);
+    transform: scale(1.12);
+    box-shadow: 0 0 0 4px var(--accent-surf);
+  }
+  .t-node.is-danger .t-dot { border-color: var(--danger); }
+  .t-node.is-active.is-danger .t-dot {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+    box-shadow: 0 0 0 4px var(--danger-surf);
+  }
+
+  .t-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .t-node.is-active .t-label { color: var(--fg); font-weight: 700; }
+
+  .slide-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+  }
+  .badge-date { background: var(--secondary); color: var(--fg); border: 1px solid var(--border); }
+  .badge-info { background: var(--accent-surf); color: var(--info); }
+  .badge-danger { background: var(--danger-surf); color: var(--danger); }
+  .badge-warn { background: var(--warn-surf); color: var(--warn); }
+  .badge-success { background: rgba(16, 185, 129, 0.14); color: var(--success); }
+
+  .slide-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; }
+  .slide-sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kpi-box {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  .val-danger { color: var(--danger); }
+  .val-success { color: var(--success); }
+  .val-warn { color: var(--warn); }
+  .val-info { color: var(--info); }
+
+  .chart-wrap {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .chart-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chart-title { font-size: 14px; font-weight: 600; }
+  .chart-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 3px; }
+  .chart-svg-box { width: 100%; height: 250px; }
+  .chart-svg-box svg { width: 100%; height: 250px; display: block; overflow: visible; }
+
+  .takeaway {
+    border-left: 4px solid var(--primary);
+    background: var(--accent-surf);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+  }
+  .takeaway.is-danger { border-left-color: var(--danger); background: var(--danger-surf); }
+  .takeaway.is-warn { border-left-color: var(--warn); background: var(--warn-surf); }
+
+  .overview-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ov-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .ov-item:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .ov-metrics { display: flex; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .ov-metrics b { color: var(--fg); }
+
+  .footer-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-bottom: 6px;
+  }
+
+  .hidden { display: none; }
+
+  @media (max-width: 800px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .overview-list { grid-template-columns: 1fr; }
+    .t-label { font-size: 9.5px; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .rail-card, .footer-hint { display: none; }
+    .slide-card { display: none !important; }
+    .overview-list { display: flex !important; flex-direction: column; gap: 16px; }
+    .ov-item { break-inside: avoid; border: 1px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="rail-card">
+    <div class="rail-top">
+      <div class="brand-row">
+        <span class="brand-dot"></span>
+        <span class="deck-label">TexnoModa · 2024–2025 Bayram və Tətil Zaman Xətti</span>
+      </div>
+      <div class="controls-row">
+        <button class="btn" id="btnTheme" type="button">Açıq / Tünd</button>
+        <button class="btn" id="btnMode" type="button">Bütün Zaman Xətti</button>
+        <button class="btn" id="btnPrev" type="button">← Əvvəlki</button>
+        <span class="slide-counter" id="counter">1 / 9</span>
+        <button class="btn btn-active" id="btnNext" type="button">Növbəti →</button>
+      </div>
+    </div>
+    <div class="timeline-track" id="timelineTrack">
+      <div class="timeline-line"></div>
+      <div class="timeline-progress" id="timelineProgress"></div>
+    </div>
+  </div>
+
+  <div class="slide-card" id="slideStage"></div>
+  <div class="overview-list hidden" id="overviewStage"></div>
+
+  <div class="footer-hint">Klaviatura: ← / → slaydlar arası keçid · F tam ekran · Ctrl/Cmd+P PDF ixracı</div>
+</div>
+
+<script>
+const SLIDES = [
+  {
+    short: "Ümumi",
+    date: "2024 – 2025 · 731 Gün",
+    tag: "Əsas Dinamika",
+    tagClass: "badge-info",
+    danger: false,
+    title: "Bayram Yox, Kampaniya İdarə Edir",
+    sub: "2024 (51,487 ₼/gün) və 2025 (59,985 ₼/gün) illəri üzrə gündəlik satış, həftəsonu ritmi və mövsümi pikin tam xəritəsi.",
+    kpis: [
+      { label: "2024 Orta Gün", val: "51,487 ₼", sub: "18.84M ₼ illik", cls: "" },
+      { label: "2025 Orta Gün", val: "59,985 ₼", sub: "+16.5% YoY artım", cls: "val-success" },
+      { label: "Həftəsonu Fərqi", val: "+32.1%", sub: "67,453 vs 51,068 ₼", cls: "val-info" },
+      { label: "Əsas Sıçrayış", val: "Noyabr", sub: "2025-də 2.64M ₼", cls: "val-warn" }
+    ],
+    chartTitle: "Aylıq Dövriyyə Müqayisəsi: 2024 vs 2025 (Milyon ₼)",
+    legend: [
+      { label: "2024", color: "var(--chart-2)" },
+      { label: "2025", color: "var(--chart-1)" },
+      { label: "Anomaliya Ayı", color: "var(--chart-5)" }
+    ],
+    chartType: "monthlyCompare",
+    takeawayType: "",
+    takeaway: "<strong>Əsas nəticə:</strong> TexnoModa müştərisi təqvim bayramlarına deyil, aktiv endirim elanlarına reaksiya verir. Şənbə–Bazar günləri həftəiçindən +32.1% daha güclüdür."
+  },
+  {
+    short: "Yan–Fev",
+    date: "01 Yan – 21 Fev",
+    tag: "Tələbat Soyuması",
+    tagClass: "badge-warn",
+    danger: false,
+    title: "Yeni İl Sonrası Eniş və Fevral Dip Nöqtəsi",
+    sub: "Yanvarın ilk 5 günü bayram sonrası soyuma yaşanır; kampaniyasız 14 Fevral isə adi gündən ~20% zəif qalır.",
+    kpis: [
+      { label: "01–05 Yan 2024", val: "38,253 ₼", sub: "İl ortasından -25.7%", cls: "val-warn" },
+      { label: "01–05 Yan 2025", val: "53,954 ₼", sub: "İl ortasından -10.1%", cls: "" },
+      { label: "14 Fevral (24/25)", val: "41.7k / 46.6k", sub: "-19.1% / -22.4%", cls: "val-danger" },
+      { label: "2024 Ən Zəif Gün", val: "25,043 ₼", sub: "21 Fev (Marja 30.7%)", cls: "val-info" }
+    ],
+    chartTitle: "İl Ortasına Görə Gündəlik Sapma (%) və Marja (%)",
+    legend: [
+      { label: "2024 Sapma %", color: "var(--chart-2)" },
+      { label: "2025 Sapma %", color: "var(--chart-1)" },
+      { label: "İlin Ən Zəif Günü", color: "var(--danger)" }
+    ],
+    chartType: "janFebBars",
+    takeawayType: "is-warn",
+    takeaway: "<strong>Müşahidə:</strong> Endirim kampaniyası olmadığı üçün dövriyyə aşağı düşsə də, bu dövrdə marja 29.7%–31.3% ilə ilin ən yüksək səviyyəsində qalır."
+  },
+  {
+    short: "Mart",
+    date: "08 Mar – 26 Mar",
+    tag: "Həftəgünü + Kampaniya",
+    tagClass: "badge-info",
+    danger: false,
+    title: "8 Mart Şənbə Sıçrayışı və Novruz Stabilliyi",
+    sub: "8 Mart 2024-də Cümə gününə düşdüyü üçün -23% azalıb; 2025-də Şənbəyə düşməsi ilə +11.5% yüksəlib.",
+    kpis: [
+      { label: "8 Mart 2024 (Cümə)", val: "39,644 ₼", sub: "-23.0% vs il ortası", cls: "val-danger" },
+      { label: "8 Mart 2025 (Şənbə)", val: "66,868 ₼", sub: "+11.5% (həftəsonu)", cls: "val-success" },
+      { label: "Novruz (15–26 Mar)", val: "58.7k / 69.2k", sub: "+14.1% / +15.4%", cls: "val-success" },
+      { label: "Novruz Marjası", val: "19.9% / 19.2%", sub: "15% endirim kampaniyası", cls: "val-info" }
+    ],
+    chartTitle: "Mart Bayramları: Gündəlik Orta Satış (Min ₼)",
+    legend: [
+      { label: "2024", color: "var(--chart-2)" },
+      { label: "2025", color: "var(--chart-1)" }
+    ],
+    chartType: "marchBars",
+    takeawayType: "",
+    takeaway: "<strong>Təqvim effekti:</strong> Eyni bayram (8 Mart) kampaniyasız olduğu halda Cümədən Şənbəyə keçəndə +34.5 faiz bəndi fərq yaradıb. Novruz 15% kampaniyası isə hər iki ildə sabit artım verib."
+  },
+  {
+    short: "May–İyn",
+    date: "09 May – 26 İyn",
+    tag: "Kampaniyasız Tətil",
+    tagClass: "badge-warn",
+    danger: false,
+    title: "May Bayramlarında -33.5% Eniş: Tətil Passivliyi",
+    sub: "9 May və 28 May tətillərində müştəri aktivliyi kəskin zəifləyir; İyun tətili (15–26 İyn) isə yüngül azalma göstərir.",
+    kpis: [
+      { label: "May Bayramları 2024", val: "34,214 ₼", sub: "İl ortasından -33.5%", cls: "val-danger" },
+      { label: "May Bayramları 2025", val: "43,796 ₼", sub: "İl ortasından -27.0%", cls: "val-warn" },
+      { label: "İyun Tətili (24/25)", val: "-7.0% / -5.3%", sub: "47.9k / 56.8k ₼/gün", cls: "" },
+      { label: "May Marjası", val: "32.7% / 30.9%", sub: "Endirim yoxdur", cls: "val-success" }
+    ],
+    chartTitle: "Kampaniyasız vs Kampaniyalı Bayramların İl Ortasına Sapması (%)",
+    legend: [
+      { label: "Kampaniyasız (-)", color: "var(--danger)" },
+      { label: "Kampaniyalı (+)", color: "var(--success)" }
+    ],
+    chartType: "holidayCompare",
+    takeawayType: "is-warn",
+    takeaway: "<strong>Qərar üçün dərs:</strong> May bayramları (09 və 28 May) 2024-ün ən zəif dövrlərindəndir. Endirim elanı olmadıqda rəsmi tətillər alış gətirmir."
+  },
+  {
+    short: "İyul",
+    date: "01 İyl – 20 İyl",
+    tag: "2025 Yay Anomaliyası",
+    tagClass: "badge-success",
+    danger: false,
+    title: "İyul Yay Endirimi: Dövriyyədə +48.7% YoY Sıçrayış",
+    sub: "2024-də İyulda kampaniya yox idi; 2025-də 1–20 İyulda açılan Yay endirimi ayı rekord səviyyəyə çıxardı.",
+    kpis: [
+      { label: "01–20 İyl 2024", val: "47,414 ₼/gün", sub: "-7.9% (kampaniya yox)", cls: "val-warn" },
+      { label: "01–20 İyl 2025", val: "77,628 ₼/gün", sub: "+29.4% (Yay endirimi)", cls: "val-success" },
+      { label: "İyul Aylıq Cəm", val: "2.20M ₼", sub: "2024: 1.48M ₼ (+48.7%)", cls: "val-success" },
+      { label: "Kampaniya Marjası", val: "27.5%", sub: "Sağlam Geyim marjası", cls: "val-info" }
+    ],
+    chartTitle: "İyul 2024 (Passiv) vs İyul 2025 (Yay Endirimi) Müqayisəsi",
+    legend: [
+      { label: "2024 (Kampaniyasız)", color: "var(--chart-2)" },
+      { label: "2025 (Yay Endirimi)", color: "var(--success)" }
+    ],
+    chartType: "julyAnomaly",
+    takeawayType: "",
+    takeaway: "<strong>Ən uğurlu eksperiment:</strong> 2025-də əlavə edilən Yay endirimi (Geyim fokuslu) həm İyul satışını +48.7% artırıb, həm də 27.5% kimi yüksək marjanı qoruyub."
+  },
+  {
+    short: "Avq–Sen",
+    date: "19 Avq – 30 Sen",
+    tag: "Seqment & Qaytarma #1",
+    tagClass: "badge-info",
+    danger: false,
+    title: "Məktəbə Qayıdışda +345% Uşaq Geyimi & Qaytarma Piki",
+    sub: "Ümumi mağazada artım kiçik görünsə də, Uşaq Geyimi 4.4× böyüyür; Sentyabrda isə gecikmiş qaytarma dalğası gəlir.",
+    kpis: [
+      { label: "Ümumi Mağaza", val: "+8.4% / +2.2%", sub: "19 Avq – 15 Sen", cls: "" },
+      { label: "Geyim > Uşaq (24/25)", val: "+339% / +345%", sub: "Hədəf seqment partlayışı", cls: "val-success" },
+      { label: "2025 Ən Zəif Gün", val: "25,233 ₼", sub: "2025-09-25 (Cümə axş.)", cls: "val-warn" },
+      { label: "Sentyabr Qaytarması", val: "463 ədəd", sub: "70,487 ₼ (2024: 347 ədəd)", cls: "val-danger" }
+    ],
+    chartTitle: "Seqment Sıçrayışı vs Aylıq Qaytarma Dalğası (Ədəd)",
+    legend: [
+      { label: "2024 Qaytarma", color: "var(--chart-2)" },
+      { label: "2025 Qaytarma Pikləri", color: "var(--danger)" }
+    ],
+    chartType: "b2sReturns",
+    takeawayType: "",
+    takeaway: "<strong>Gecikmiş qaytarma effekti #1:</strong> Avqust sonu–Sentyabr əvvəli uşaq geyimi alışlarından 1–3 həftə sonra Sentyabrda ilin ikinci ən böyük qaytarma zirvəsi yaranır."
+  },
+  {
+    short: "8–11 Noy",
+    date: "08 Noy – 11 Noy",
+    tag: "Marja Sıxılması",
+    tagClass: "badge-warn",
+    danger: false,
+    title: "Zəfər Günü & 11.11: Satış 2×, Elektronika Marjası 1.2%",
+    sub: "8 Noyabr 2025 Şənbə gününə düşdüyü üçün +21.7% yüksəlib. 11.11 günü satış 106k ₼-ı keçsə də Elektronika marjası əriyib.",
+    kpis: [
+      { label: "8 Noyabr 2024/2025", val: "56.7k / 73.0k", sub: "+10.1% / +21.7% (Şənbə)", cls: "val-info" },
+      { label: "11.11 2024 Satış", val: "103,454 ₼", sub: "+100.9% (Marja 14.6%)", cls: "val-success" },
+      { label: "11.11 2025 Satış", val: "106,731 ₼", sub: "+77.9% (Marja 20.2%)", cls: "val-success" },
+      { label: "11.11 Elektronika", val: "1.2% / 3.3%", sub: "Kritik marja sıxılması", cls: "val-danger" }
+    ],
+    chartTitle: "11.11 Günü Ümumi Marja vs Elektronika Marja Çöküşü (%)",
+    legend: [
+      { label: "Ümumi Marja %", color: "var(--chart-1)" },
+      { label: "Elektronika Marja %", color: "var(--danger)" }
+    ],
+    chartType: "nov11Margin",
+    takeawayType: "is-warn",
+    takeaway: "<strong>Xəbərdarlıq siqnalı:</strong> 11.11-də ümumi marja Geyim hesabına 14.6%–20.2% qalsa da, Elektronika kateqoriyası 1.2%–3.3% ilə demək olar ki, sıfır mənfəətə enib."
+  },
+  {
+    short: "Black Fri",
+    date: "24 Noy – 01 Dek",
+    tag: "Kritik Zərər Anomaliyası",
+    tagClass: "badge-danger",
+    danger: true,
+    title: "Black Friday: Rekord 202,964 ₼ Satış, Mənfi Mənfəət",
+    sub: "2025 BF həftəsində 2 gün zərər yazdı; təqvim sürüşməsi isə Dekabr 2025-i -7.7% aşağı göstərir.",
+    kpis: [
+      { label: "2024 Pik (01 Dek)", val: "191,086 ₼", sub: "3.7× orta · Marja 0.9%", cls: "val-warn" },
+      { label: "2025 Pik (29 Noy)", val: "202,964 ₼", sub: "3.4× orta · Marja 2.3%", cls: "val-warn" },
+      { label: "2025 Zərər Günləri", val: "-0.9% / -0.2%", sub: "26 Noy (177k) · 24 Noy (175k)", cls: "val-danger" },
+      { label: "Elektronika BF Marja", val: "-6.3% / -7.0%", sub: "30% endirim maya altındadır", cls: "val-danger" }
+    ],
+    chartTitle: "Black Friday 2025 Həftəsi (24–30 Noy): Gündəlik Satış (Min ₼) & Marja %",
+    legend: [
+      { label: "Müsbət Marja Günü", color: "var(--chart-1)" },
+      { label: "Zərər Günü (<0%)", color: "var(--danger)" }
+    ],
+    chartType: "bfWeek2025",
+    takeawayType: "is-danger",
+    takeaway: "<strong>2 əsas anomaliya:</strong> (1) Elektronika marjası ~20.6% olduğu üçün 30% BF endirimi satışı zərərə salıb. (2) 2024-də BF-in son günü (191k ₼) 1 Dekabra düşdüyü üçün Dekabr 2025 (1.93M) Dekabr 2024-dən (2.09M) süni şəkildə -7.7% aşağı görünür."
+  },
+  {
+    short: "Dek & Yekun",
+    date: "20–31 Dek · Yekun",
+    tag: "Optimal Model & Qaytarma #2",
+    tagClass: "badge-success",
+    danger: false,
+    title: "Yeni İl (10%) Modeli, Dekabr Qaytarma Zirvəsi və Yekun",
+    sub: "Dekabrda 10% endirimlə həm +30–47% artım, həm 24% marja qorunur; Noyabr alışları isə Dekabrda rekord qaytarmaya çevrilir.",
+    kpis: [
+      { label: "Yeni İl (20–31 Dek)", val: "75.8k / 77.9k", sub: "+47.2% / +29.8% artım", cls: "val-success" },
+      { label: "Yeni İl Marjası", val: "23.6% / 24.0%", sub: "BF-dən 16× yüksək marja", cls: "val-success" },
+      { label: "Dekabr Qaytarması", val: "509 ədəd", sub: "92,611 ₼ (2024: 428 / 86k)", cls: "val-danger" },
+      { label: "Strateji Qərar", val: "10% – 25%", sub: "Elektronikada 30% yasağı", cls: "val-info" }
+    ],
+    chartTitle: "Kampaniya Effektivliyi: Satış Artımı % vs Qorunan Marja %",
+    legend: [
+      { label: "Sağlam Model (Yay, Yeni il, Novruz)", color: "var(--success)" },
+      { label: "Riskli / Zərərli (11.11 El., BF)", color: "var(--danger)" }
+    ],
+    chartType: "campaignMatrix",
+    takeawayType: "",
+    takeaway: "<strong>Yekun tövsiyə:</strong> (1) Black Friday-də Elektronikanı max 15% endirimlə məhdudlaşdırın. (2) İyul Yay endirimi və Dekabr 10% modelini genişləndirin. (3) Sentyabr və Dekabr qaytarma dalğaları üçün əlavə əməliyyat gücü planlayın."
+  }
+];
+
+let currentIndex = 0;
+let overviewMode = false;
+
+function svgWrap(inner) {
+  return `<svg viewBox="0 0 680 190" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+}
+
+function renderChart(slide) {
+  const t = slide.chartType;
+
+  if (t === "monthlyCompare") {
+    const months = ["Yan","Fev","Mar","Apr","May","İyn","İyl","Avq","Sen","Okt","Noy","Dek"];
+    const d24 = [1.40,1.28,1.61,1.40,1.52,1.40,1.48,1.45,1.45,1.55,2.20,2.09];
+    const d25 = [1.65,1.58,1.82,1.63,1.75,1.70,2.20,1.61,1.57,1.81,2.64,1.93];
+    const maxV = 2.85, baseY = 162, topY = 18, h = baseY - topY;
+    let out = "";
+    [0, 1.0, 2.0, 2.6].forEach(v => {
+      const y = baseY - (v / maxV) * h;
+      out += `<line x1="34" y1="${y}" x2="668" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      out += `<text x="28" y="${y+3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">${v.toFixed(1)}M</text>`;
+    });
+    const colW = (668 - 40) / 12;
+    months.forEach((m, i) => {
+      const x0 = 40 + i * colW, bw = 14;
+      const h24 = (d24[i] / maxV) * h, h25 = (d25[i] / maxV) * h;
+      const isAnom = (i === 6 || i === 10 || i === 11);
+      const c25 = isAnom ? "var(--chart-5)" : "var(--chart-1)";
+      out += `<rect x="${x0 + 8}" y="${baseY - h24}" width="${bw}" height="${h24}" rx="3" fill="var(--chart-2)" opacity="0.78"/>`;
+      out += `<rect x="${x0 + 25}" y="${baseY - h25}" width="${bw}" height="${h25}" rx="3" fill="${c25}"/>`;
+      if (i === 6 || i === 10) {
+        out += `<text x="${x0 + 32}" y="${baseY - h25 - 5}" text-anchor="middle" fill="${c25}" font-size="9" font-weight="700" font-family="var(--font-mono)">${d25[i].toFixed(2)}</text>`;
+      } else if (i === 11) {
+        out += `<text x="${x0 + 15}" y="${baseY - h24 - 5}" text-anchor="middle" fill="var(--chart-2)" font-size="8.5" font-weight="700" font-family="var(--font-mono)">2.09</text>`;
+        out += `<text x="${x0 + 38}" y="${baseY - h25 - 5}" text-anchor="middle" fill="${c25}" font-size="8.5" font-weight="700" font-family="var(--font-mono)">1.93</text>`;
+      }
+      out += `<text x="${x0 + 24}" y="178" text-anchor="middle" fill="var(--muted)" font-size="10">${m}</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "janFebBars") {
+    const items = [
+      { label: "01–05 Yan 24", diff: -25.7, m: "29.7%" },
+      { label: "01–05 Yan 25", diff: -10.1, m: "29.8%" },
+      { label: "14 Fev 24", diff: -19.1, m: "31.3%" },
+      { label: "14 Fev 25", diff: -22.4, m: "29.2%" },
+      { label: "21 Fev 24 (Dip)", diff: -51.4, m: "30.7%" }
+    ];
+    let out = `<line x1="40" y1="26" x2="650" y2="26" stroke="var(--border)" stroke-width="1.5"/>`;
+    out += `<text x="36" y="29" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">0%</text>`;
+    const step = 600 / items.length;
+    items.forEach((it, i) => {
+      const cx = 48 + i * step + step / 2;
+      const barH = (Math.abs(it.diff) / 58) * 115;
+      const col = Math.abs(it.diff) > 30 ? "var(--danger)" : (it.label.includes("25") ? "var(--chart-1)" : "var(--chart-2)");
+      out += `<rect x="${cx - 26}" y="26" width="52" height="${barH}" rx="4" fill="${col}" opacity="0.88"/>`;
+      out += `<text x="${cx}" y="${26 + barH + 14}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700" font-family="var(--font-mono)">${it.diff}%</text>`;
+      out += `<text x="${cx}" y="166" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${it.label}</text>`;
+      out += `<text x="${cx}" y="180" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">Marja: ${it.m}</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "marchBars") {
+    const groups = [
+      { name: "8 Mart (1 gün)", v24: 39.6, v25: 66.9, n24: "Cümə (-23%)", n25: "Şənbə (+11.5%)" },
+      { name: "Novruz (15–26 Mar)", v24: 58.7, v25: 69.2, n24: "+14.1% · 19.9%", n25: "+15.4% · 19.2%" },
+      { name: "İllik Orta Gün", v24: 51.5, v25: 60.0, n24: "2024 baza", n25: "2025 baza" }
+    ];
+    let out = "";
+    const baseY = 148, maxV = 80, h = 122;
+    [20, 40, 60, 80].forEach(v => {
+      const y = baseY - (v / maxV) * h;
+      out += `<line x1="45" y1="${y}" x2="655" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      out += `<text x="38" y="${y+3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">${v}k</text>`;
+    });
+    groups.forEach((g, i) => {
+      const gx = 85 + i * 195;
+      const h24 = (g.v24 / maxV) * h, h25 = (g.v25 / maxV) * h;
+      out += `<rect x="${gx}" y="${baseY - h24}" width="42" height="${h24}" rx="4" fill="var(--chart-2)" opacity="0.82"/>`;
+      out += `<text x="${gx+21}" y="${baseY - h24 - 6}" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="var(--font-mono)">${g.v24}k</text>`;
+      out += `<rect x="${gx+52}" y="${baseY - h25}" width="42" height="${h25}" rx="4" fill="var(--chart-1)"/>`;
+      out += `<text x="${gx+73}" y="${baseY - h25 - 6}" text-anchor="middle" fill="var(--chart-1)" font-size="11" font-weight="700" font-family="var(--font-mono)">${g.v25}k</text>`;
+      out += `<text x="${gx+47}" y="166" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600">${g.name}</text>`;
+      out += `<text x="${gx+47}" y="180" text-anchor="middle" fill="var(--muted)" font-size="9.5">${g.n24} | ${g.n25}</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "holidayCompare") {
+    const rows = [
+      { label: "May 2024 (09 & 28)", val: -33.5 },
+      { label: "May 2025 (09 & 28)", val: -27.0 },
+      { label: "14 Fevral 2025", val: -22.4 },
+      { label: "İyun Tətili 2024", val: -7.0 },
+      { label: "Novruz 2025 (15% kamp.)", val: 15.4 },
+      { label: "Yeni İl 2024 (10% kamp.)", val: 47.2 }
+    ];
+    let out = "";
+    const zeroX = 345, scale = 4.5;
+    out += `<line x1="${zeroX}" y1="10" x2="${zeroX}" y2="174" stroke="var(--fg)" stroke-width="1.2" opacity="0.45"/>`;
+    out += `<text x="${zeroX}" y="186" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">İl ortası (0%)</text>`;
+    rows.forEach((r, i) => {
+      const y = 14 + i * 26, w = Math.abs(r.val) * scale, isPos = r.val >= 0;
+      const x = isPos ? zeroX : zeroX - w, col = isPos ? "var(--success)" : "var(--danger)";
+      out += `<text x="155" y="${y + 13}" text-anchor="end" fill="var(--fg)" font-size="10.5">${r.label}</text>`;
+      out += `<rect x="${x}" y="${y + 2}" width="${w}" height="15" rx="3" fill="${col}" opacity="0.88"/>`;
+      out += `<text x="${isPos ? zeroX + w + 6 : zeroX - w - 6}" y="${y + 13}" text-anchor="${isPos ? "start" : "end"}" fill="${col}" font-size="10.5" font-weight="700" font-family="var(--font-mono)">${r.val > 0 ? "+" : ""}${r.val}%</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "julyAnomaly") {
+    const bars = [
+      { val: 47.4, sub: "-7.9% · Marja 30.2%", col: "var(--chart-2)" },
+      { val: 77.6, sub: "+29.4% · Marja 27.5%", col: "var(--success)" },
+      { val: 148.2, sub: "1.48M ₼", col: "var(--chart-2)" },
+      { val: 220.4, sub: "2.20M ₼ (+48.7%)", col: "var(--success)" }
+    ];
+    let out = `<line x1="340" y1="12" x2="340" y2="178" stroke="var(--border)" stroke-dasharray="4 4"/>`;
+    out += `<text x="170" y="18" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600">01–20 İyul Gündəlik Orta</text>`;
+    out += `<text x="510" y="18" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600">İyul Tam Aylıq Dövriyyə</text>`;
+    bars.slice(0,2).forEach((b, i) => {
+      const x = 68 + i * 118, h = (b.val / 90) * 110;
+      out += `<rect x="${x}" y="${145 - h}" width="72" height="${h}" rx="4" fill="${b.col}" opacity="0.9"/>`;
+      out += `<text x="${x+36}" y="${145 - h - 6}" text-anchor="middle" fill="${b.col}" font-size="12" font-weight="700" font-family="var(--font-mono)">${b.val}k ₼</text>`;
+      out += `<text x="${x+36}" y="162" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${i===0?"2024":"2025"}</text>`;
+      out += `<text x="${x+36}" y="176" text-anchor="middle" fill="var(--muted)" font-size="9">${b.sub}</text>`;
+    });
+    bars.slice(2,4).forEach((b, i) => {
+      const x = 408 + i * 118, h = (b.val / 250) * 110;
+      out += `<rect x="${x}" y="${145 - h}" width="72" height="${h}" rx="4" fill="${b.col}" opacity="0.9"/>`;
+      out += `<text x="${x+36}" y="${145 - h - 6}" text-anchor="middle" fill="${b.col}" font-size="12" font-weight="700" font-family="var(--font-mono)">${(b.val/100).toFixed(2)}M</text>`;
+      out += `<text x="${x+36}" y="162" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${i===0?"2024":"2025"}</text>`;
+      out += `<text x="${x+36}" y="176" text-anchor="middle" fill="var(--muted)" font-size="9">${b.sub}</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "b2sReturns") {
+    let out = `<line x1="255" y1="12" x2="255" y2="178" stroke="var(--border)" stroke-dasharray="4 4"/>`;
+    out += `<text x="125" y="18" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600">Məktəbə Qayıdış Artımı (%)</text>`;
+    out += `<text x="468" y="18" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600">Aylıq Qaytarma Sayı (2024 vs 2025)</text>`;
+    [
+      { l: "Ümumi 2025", v: 2.2, c: "var(--muted)" },
+      { l: "Uşaq 2024", v: 339.5, c: "var(--chart-2)" },
+      { l: "Uşaq 2025", v: 345.5, c: "var(--success)" }
+    ].forEach((it, i) => {
+      const y = 44 + i * 42, w = Math.max(5, (it.v / 360) * 130);
+      out += `<text x="10" y="${y+12}" fill="var(--fg)" font-size="10">${it.l}</text>`;
+      out += `<rect x="78" y="${y}" width="${w}" height="16" rx="3" fill="${it.c}"/>`;
+      out += `<text x="${83 + w}" y="${y+12}" fill="${it.c}" font-size="10" font-weight="700" font-family="var(--font-mono)">+${it.v}%</text>`;
+    });
+    const retM = ["Avq","Sen","Okt","Noy","Dek"], r24 = [277, 347, 283, 264, 428], r25 = [418, 463, 350, 359, 509];
+    const baseY = 152, maxR = 540, h = 115;
+    retM.forEach((m, i) => {
+      const x = 282 + i * 78, h24 = (r24[i]/maxR)*h, h25 = (r25[i]/maxR)*h;
+      const isPeak = (i === 1 || i === 4), c25 = isPeak ? "var(--danger)" : "var(--chart-5)";
+      out += `<rect x="${x}" y="${baseY - h24}" width="20" height="${h24}" rx="3" fill="var(--chart-2)" opacity="0.78"/>`;
+      out += `<rect x="${x+23}" y="${baseY - h25}" width="20" height="${h25}" rx="3" fill="${c25}"/>`;
+      if (isPeak) out += `<text x="${x+33}" y="${baseY - h25 - 5}" text-anchor="middle" fill="${c25}" font-size="9.5" font-weight="700" font-family="var(--font-mono)">${r25[i]}</text>`;
+      out += `<text x="${x+21}" y="168" text-anchor="middle" fill="var(--fg)" font-size="10">${m}</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "nov11Margin") {
+    const groups = [
+      { l: "Adi Gün (2025)", tot: 29.8, el: 20.6 },
+      { l: "11.11 (2024)", tot: 14.6, el: 1.2 },
+      { l: "11.11 (2025)", tot: 20.2, el: 3.3 }
+    ];
+    let out = "";
+    const baseY = 148, maxM = 34, h = 118;
+    [0, 10, 20, 30].forEach(v => {
+      const y = baseY - (v/maxM)*h;
+      out += `<line x1="48" y1="${y}" x2="645" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      out += `<text x="42" y="${y+3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">${v}%</text>`;
+    });
+    groups.forEach((g, i) => {
+      const gx = 96 + i * 185, hT = (g.tot/maxM)*h, hE = (g.el/maxM)*h;
+      out += `<rect x="${gx}" y="${baseY - hT}" width="44" height="${hT}" rx="4" fill="var(--chart-1)"/>`;
+      out += `<text x="${gx+22}" y="${baseY - hT - 6}" text-anchor="middle" fill="var(--chart-1)" font-size="11" font-weight="700" font-family="var(--font-mono)">${g.tot}%</text>`;
+      out += `<rect x="${gx+54}" y="${baseY - hE}" width="44" height="${Math.max(4,hE)}" rx="4" fill="${g.el < 5 ? "var(--danger)" : "var(--chart-3)"}"/>`;
+      out += `<text x="${gx+76}" y="${baseY - hE - 6}" text-anchor="middle" fill="${g.el < 5 ? "var(--danger)" : "var(--fg)"}" font-size="11" font-weight="700" font-family="var(--font-mono)">${g.el}%</text>`;
+      out += `<text x="${gx+49}" y="168" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600">${g.l}</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "bfWeek2025") {
+    const days = [
+      { d: "24 Noy", s: 175.3, m: -0.2 },
+      { d: "25 Noy", s: 162.8, m: 2.3 },
+      { d: "26 Noy", s: 176.9, m: -0.9 },
+      { d: "27 Noy", s: 147.8, m: 2.4 },
+      { d: "28 Noy", s: 177.3, m: 2.4 },
+      { d: "29 Noy", s: 203.0, m: 2.3 },
+      { d: "30 Noy", s: 191.6, m: 1.8 }
+    ];
+    let out = "";
+    const baseY = 148, maxS = 225, h = 118;
+    [50, 100, 150, 200].forEach(v => {
+      const y = baseY - (v/maxS)*h;
+      out += `<line x1="45" y1="${y}" x2="655" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      out += `<text x="38" y="${y+3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">${v}k</text>`;
+    });
+    days.forEach((d, i) => {
+      const x = 68 + i * 84, bh = (d.s/maxS)*h, isNeg = d.m < 0, col = isNeg ? "var(--danger)" : "var(--chart-1)";
+      out += `<rect x="${x}" y="${baseY - bh}" width="46" height="${bh}" rx="4" fill="${col}" opacity="${isNeg ? 0.92 : 0.82}"/>`;
+      out += `<text x="${x+23}" y="${baseY - bh - 6}" text-anchor="middle" fill="${col}" font-size="10" font-weight="700" font-family="var(--font-mono)">${d.s.toFixed(0)}k</text>`;
+      out += `<text x="${x+23}" y="164" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${d.d}</text>`;
+      out += `<text x="${x+23}" y="179" text-anchor="middle" fill="${isNeg ? "var(--danger)" : "var(--muted)"}" font-size="9.5" font-weight="${isNeg ? 700 : 500}" font-family="var(--font-mono)">${d.m > 0 ? "+" : ""}${d.m}%</text>`;
+    });
+    return svgWrap(out);
+  }
+
+  if (t === "campaignMatrix") {
+    const pts = [
+      { l: "BF 2025 (1.5%)", x: 194, y: 1.5, bad: true, dx: -11, dy: 4, anchor: "end" },
+      { l: "BF 2024 (2.3%)", x: 197, y: 2.3, bad: true, dx: -11, dy: -11, anchor: "end" },
+      { l: "11.11 El. (2.2%)", x: 89, y: 2.2, bad: true, dx: 0, dy: -12, anchor: "middle" },
+      { l: "Novruz (19.5%)", x: 15, y: 19.5, bad: false, dx: 10, dy: 13, anchor: "start" },
+      { l: "Yeni İl 24 (23.6%)", x: 47, y: 23.6, bad: false, dx: 11, dy: 4, anchor: "start" },
+      { l: "Yeni İl 25 (24%)", x: 30, y: 24.0, bad: false, dx: -10, dy: 0, anchor: "end" },
+      { l: "Yay Endirimi 25 (27.5%)", x: 29, y: 27.5, bad: false, dx: 11, dy: 2, anchor: "start" }
+    ];
+    let out = "";
+    const x0 = 56, xW = 584, y0 = 152, yH = 126;
+    [0, 10, 20, 30].forEach(m => {
+      const y = y0 - (m/32)*yH;
+      out += `<line x1="${x0}" y1="${y}" x2="${x0+xW}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      out += `<text x="${x0-6}" y="${y+3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">${m}%</text>`;
+    });
+    [0, 50, 100, 150, 200].forEach(v => {
+      const x = x0 + (v/220)*xW;
+      out += `<text x="${x}" y="168" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">+${v}%</text>`;
+    });
+    out += `<text x="347" y="183" text-anchor="middle" fill="var(--muted)" font-size="9.5">Satış Artımı (İl Ortasına Görə %)</text>`;
+    out += `<rect x="${x0 + (8/220)*xW}" y="${y0 - (30.5/32)*yH}" width="${(56/220)*xW}" height="${(13.5/32)*yH}" rx="6" fill="rgba(16,185,129,0.08)" stroke="var(--success)" stroke-dasharray="3 3" opacity="0.7"/>`;
+    out += `<text x="${x0 + (36/220)*xW}" y="${y0 - (31.5/32)*yH}" text-anchor="middle" fill="var(--success)" font-size="9" font-weight="700">Optimal Zona</text>`;
+
+    pts.forEach(p => {
+      const px = x0 + (p.x / 220) * xW, py = y0 - (p.y / 32) * yH;
+      const col = p.bad ? "var(--danger)" : "var(--success)";
+      out += `<circle cx="${px}" cy="${py}" r="6.5" fill="${col}" opacity="0.92"/>`;
+      out += `<text x="${px + p.dx}" y="${py + p.dy}" text-anchor="${p.anchor}" fill="${col}" font-size="9.5" font-weight="700">${p.l}</text>`;
+    });
+    return svgWrap(out);
+  }
+  return "";
+}
+
+function render() {
+  const s = SLIDES[currentIndex];
+  const track = document.getElementById("timelineTrack");
+  const progress = document.getElementById("timelineProgress");
+
+  track.querySelectorAll(".t-node").forEach(n => n.remove());
+  SLIDES.forEach((sl, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "t-node" +
+      (idx === currentIndex ? " is-active" : (idx < currentIndex ? " is-past" : "")) +
+      (sl.danger ? " is-danger" : "");
+    btn.innerHTML = `<span class="t-dot">${idx + 1}</span><span class="t-label">${sl.short}</span>`;
+    btn.addEventListener("click", () => {
+      currentIndex = idx;
+      overviewMode = false;
+      render();
+    });
+    track.appendChild(btn);
+  });
+
+  progress.style.width = ((currentIndex / (SLIDES.length - 1)) * 90) + "%";
+  document.getElementById("counter").textContent = `${currentIndex + 1} / ${SLIDES.length}`;
+  document.getElementById("btnPrev").disabled = overviewMode || currentIndex === 0;
+  document.getElementById("btnNext").disabled = overviewMode || currentIndex === SLIDES.length - 1;
+
+  const btnMode = document.getElementById("btnMode");
+  btnMode.textContent = overviewMode ? "Slayd Rejimi" : "Bütün Zaman Xətti";
+  btnMode.classList.toggle("btn-active", overviewMode);
+
+  const stage = document.getElementById("slideStage");
+  const ov = document.getElementById("overviewStage");
+
+  if (overviewMode) {
+    stage.classList.add("hidden");
+    ov.classList.remove("hidden");
+    ov.innerHTML = SLIDES.map((sl, idx) => `
+      <div class="ov-item" data-idx="${idx}">
+        <div class="badges">
+          <span class="badge badge-date">${idx + 1}. ${sl.date}</span>
+          <span class="badge ${sl.tagClass}">${sl.tag}</span>
+        </div>
+        <div class="slide-title" style="font-size:17px;margin-top:4px;">${sl.title}</div>
+        <div class="ov-metrics">${sl.kpis.map(k => `<span>${k.label}: <b>${k.val}</b></span>`).join("")}</div>
+      </div>
+    `).join("");
+    ov.querySelectorAll(".ov-item").forEach(el => {
+      el.addEventListener("click", () => {
+        currentIndex = Number(el.dataset.idx);
+        overviewMode = false;
+        render();
+      });
+    });
+    return;
+  }
+
+  ov.classList.add("hidden");
+  stage.classList.remove("hidden");
+  stage.innerHTML = `
+    <div>
+      <div class="badges">
+        <span class="badge badge-date">${s.date}</span>
+        <span class="badge ${s.tagClass}">${s.tag}</span>
+      </div>
+      <div class="slide-title">${s.title}</div>
+      <div class="slide-sub">${s.sub}</div>
+    </div>
+    <div class="kpi-grid">
+      ${s.kpis.map(k => `
+        <div class="kpi-box">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-val ${k.cls}">${k.val}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-header">
+        <div class="chart-title">${s.chartTitle}</div>
+        <div class="chart-legend">${s.legend.map(lg => `<span class="legend-item"><span class="legend-swatch" style="background:${lg.color}"></span>${lg.label}</span>`).join("")}</div>
+      </div>
+      <div class="chart-svg-box">${renderChart(s)}</div>
+    </div>
+    <div class="takeaway ${s.takeawayType}">${s.takeaway}</div>
+  `;
+}
+
+document.getElementById("btnPrev").addEventListener("click", () => { if (currentIndex > 0) { currentIndex--; render(); } });
+document.getElementById("btnNext").addEventListener("click", () => { if (currentIndex < SLIDES.length - 1) { currentIndex++; render(); } });
+document.getElementById("btnMode").addEventListener("click", () => { overviewMode = !overviewMode; render(); });
+document.getElementById("btnTheme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" && !overviewMode && currentIndex < SLIDES.length - 1) { currentIndex++; render(); }
+  else if (e.key === "ArrowLeft" && !overviewMode && currentIndex > 0) { currentIndex--; render(); }
+  else if (e.key.toLowerCase() === "f") {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

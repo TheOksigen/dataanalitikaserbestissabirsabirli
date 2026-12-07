@@ -5,6 +5,7 @@ import {
   BarChart3,
   Layers,
   Sparkles,
+  CalendarClock,
   RotateCcw,
   Database,
   FilterX,
@@ -23,6 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { OverviewTab } from "./OverviewTab";
 import { DrilldownTab } from "./DrilldownTab";
 import { CampaignsOnlineTab } from "./CampaignsOnlineTab";
+import { PatternsTab } from "./PatternsTab";
 import { ReturnsTab } from "./ReturnsTab";
 import { EtlModelTab } from "./EtlModelTab";
 import { formatNumber } from "@/lib/utils";
@@ -199,6 +201,10 @@ export function TexnoModaDashboard({ data }: { data: DashboardData }) {
                 <Sparkles className="h-4 w-4" />
                 Kampaniyalar & Onlayn
               </TabsTrigger>
+              <TabsTrigger value="patterns">
+                <CalendarClock className="h-4 w-4" />
+                Patternlər
+              </TabsTrigger>
               <TabsTrigger value="returns">
                 <RotateCcw className="h-4 w-4" />
                 Qaytarmalar
@@ -220,6 +226,10 @@ export function TexnoModaDashboard({ data }: { data: DashboardData }) {
 
           <TabsContent value="campaigns" className="mt-4">
             <CampaignsOnlineTab data={data} filters={filters} />
+          </TabsContent>
+
+          <TabsContent value="patterns" className="mt-4">
+            <PatternsTab data={data} filters={filters} />
           </TabsContent>
 
           <TabsContent value="returns" className="mt-4">
