@@ -388,7 +388,7 @@ export function EtlModelTab({ data }: { data: DashboardData }) {
                   {d.note}
                 </span>
               </div>
-              <code className="rounded bg-muted px-2.5 py-1.5 font-mono text-[11px] text-primary break-all">
+              <code className="rounded bg-muted px-2.5 py-1.5 font-mono text-[11px] text-primary break-words">
                 {d.formula}
               </code>
             </div>
